@@ -750,7 +750,7 @@ a {
 }
 
 /* =========================================================
-   FOOTER (CONSISTENT ALL PAGES)
+   FOOTER (CONSISTENT ALL PAGES - MAROON DARK)
    ========================================================= */
 .site-footer {
   background-color: var(--maroon-dark);
@@ -770,6 +770,11 @@ a {
   height: 42px;
   width: auto;
   filter: brightness(0) invert(1);
+}
+
+.footer-logo,
+.footer-logo span {
+  color: var(--white) !important;
 }
 
 .footer-address {
