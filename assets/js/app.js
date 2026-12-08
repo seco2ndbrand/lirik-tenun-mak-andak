@@ -1,6 +1,6 @@
 /* =========================================================
    LIRIK TENUN MAK ANDAK - MAIN JAVASCRIPT
-   (Detail Produk Modal, Keranjang Belanja & Checkout WA)
+   (Detail Produk Modal, Keranjang Belanja, Search & Checkout WA)
    ========================================================= */
 
 const WHATSAPP_NUMBER = '6282283866080';
@@ -84,38 +84,38 @@ const PRODUCTS = [
   {
     id: 7,
     name: 'Kain Tenun Riau Kain Mamak Motif Bunga Cengkeh Bertali Air Tenun Melayu Asli',
-    category: 'Kain Samping / Rumpak',
+    category: 'Set Kain & Selendang',
     price: 1650000,
     priceFormatted: 'Rp1.650.000',
     image: 'assets/images/produk-7.jpg',
     bestseller: false,
     sizes: [],
     colors: [],
-    description: 'Kain tenun perempuan (Kain Mamak) asli Melayu Riau dengan motif Bunga Cengkeh Bertali Air yang anggun, ringan, dan berkilau lembut saat dikenakan.'
+    description: 'Set kain tenun perempuan (Kain Mamak) lengkap selendang asli Melayu Riau dengan motif Bunga Cengkeh Bertali Air yang anggun, ringan, dan berkilau lembut saat dikenakan.'
   },
   {
     id: 8,
     name: 'Kain Tenun Melayu Riau Kain Mamak Motif Tampuk Manggis Siku Awan',
-    category: 'Kain Samping / Rumpak',
+    category: 'Set Kain & Selendang',
     price: 1750000,
     priceFormatted: 'Rp1.750.000',
     image: 'assets/images/produk-8.jpg',
     bestseller: false,
     sizes: [],
     colors: [],
-    description: 'Kain tenun songket perempuan bermotif Tampuk Manggis dan Siku Awan yang melambangkan kejujuran serta keluhuran budi pekerti khas tenun Siak dan Riau.'
+    description: 'Set kain tenun songket perempuan lengkap selendang bermotif Tampuk Manggis dan Siku Awan yang melambangkan kejujuran serta keluhuran budi pekerti khas tenun Siak dan Riau.'
   },
   {
     id: 9,
     name: 'Kain Tenun Riau Kain Bapak Motif Bunga Cengkeh Pucuk Rebung Beradu',
-    category: 'Kain Samping / Rumpak',
+    category: 'Set Kain & Selendang',
     price: 1690000,
     priceFormatted: 'Rp1.690.000',
     image: 'assets/images/produk-9.jpg',
     bestseller: false,
     sizes: [],
     colors: [],
-    description: 'Kain samping pria dengan kombinasi motif Bunga Cengkeh dan Pucuk Rebung Beradu yang melambangkan harapan baik, keteguhan, dan kehormatan.'
+    description: 'Kain tenun Melayu Riau lengkap selendang dengan kombinasi motif Bunga Cengkeh dan Pucuk Rebung Beradu yang melambangkan harapan baik, keteguhan, dan kehormatan.'
   },
   {
     id: 10,
@@ -713,14 +713,39 @@ function closeCartDrawer() {
 /* =========================================================
    GLOBAL SEARCH MODAL & MOBILE MENU
    ========================================================= */
+function ensureSearchModalExists() {
+  if (document.getElementById('searchModal')) return;
+
+  const searchHTML = `
+    <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchModalTitle">
+      <div class="search-modal-box">
+        <div class="search-modal-top">
+          <h3 id="searchModalTitle">Cari Koleksi Tenun</h3>
+          <button type="button" class="search-close-btn" id="closeSearchBtn" aria-label="Tutup Pencarian">&times;</button>
+        </div>
+        <div class="search-input-wrap">
+          <input type="text" id="searchInput" class="search-input" placeholder="Ketik nama produk, motif, atau kategori..." autocomplete="off">
+        </div>
+        <div class="search-results-list" id="searchResultsList"></div>
+      </div>
+    </div>
+  `;
+
+  document.body.insertAdjacentHTML('beforeend', searchHTML);
+}
+
 function initSearchModal() {
-  const openBtn = document.getElementById('openSearchBtn');
+  ensureSearchModalExists();
+
+  const openBtn =
+    document.getElementById('openSearchBtn') ||
+    document.querySelector('.search-trigger');
   const modal = document.getElementById('searchModal');
   const closeBtn = document.getElementById('closeSearchBtn');
   const input = document.getElementById('searchInput');
   const resultsBox = document.getElementById('searchResultsList');
 
-  if (!openBtn || !modal || !input || !resultsBox) return;
+  if (!modal || !input || !resultsBox) return;
 
   function renderResults(keyword) {
     const q = keyword.trim().toLowerCase();
@@ -728,7 +753,8 @@ function initSearchModal() {
       ? PRODUCTS.filter(
           (p) =>
             p.name.toLowerCase().includes(q) ||
-            p.category.toLowerCase().includes(q)
+            p.category.toLowerCase().includes(q) ||
+            p.description.toLowerCase().includes(q)
         )
       : PRODUCTS.slice(0, 5);
 
@@ -755,12 +781,19 @@ function initSearchModal() {
       .join('');
   }
 
-  openBtn.addEventListener('click', () => {
+  function openSearch() {
     modal.classList.add('open');
     input.value = '';
     renderResults('');
     setTimeout(() => input.focus(), 80);
-  });
+  }
+
+  if (openBtn) {
+    openBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openSearch();
+    });
+  }
 
   if (closeBtn) {
     closeBtn.addEventListener('click', () => modal.classList.remove('open'));
