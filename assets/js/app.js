@@ -288,11 +288,11 @@ function initCatalog() {
 }
 
 /* =========================================================
-   INJECT IKON KERANJANG KE HEADER SEMUA HALAMAN
+   INJECT IKON KERANJANG & BRANDING FOOTER SEMUA HALAMAN
    ========================================================= */
 function initHeaderCartIcon() {
   const headerActions = document.querySelector('.header-actions');
-  const searchBtn = document.getElementById('openSearchBtn');
+  const searchBtn = document.getElementById('openSearchBtn') || document.querySelector('.search-trigger');
   if (!headerActions || document.getElementById('openCartBtn')) return;
 
   const cartBtn = document.createElement('button');
@@ -320,6 +320,60 @@ function initHeaderCartIcon() {
     openCartDrawer();
   });
   updateCartBadge();
+}
+
+function initFooterBranding() {
+  const footerLogoLink = document.querySelector('.footer-logo');
+  if (footerLogoLink) {
+    const img = footerLogoLink.querySelector('img');
+    const ensureFallback = () => {
+      if (!footerLogoLink.querySelector('.footer-logo-fallback')) {
+        const span = document.createElement('span');
+        span.className = 'footer-logo-fallback';
+        span.textContent = 'LIRIK TENUN';
+        footerLogoLink.appendChild(span);
+      }
+    };
+
+    if (img) {
+      img.src = 'assets/images/logo.png';
+      img.addEventListener('error', () => {
+        img.style.display = 'none';
+        ensureFallback();
+      });
+    } else {
+      ensureFallback();
+    }
+  }
+
+  document.querySelectorAll('.footer-socials a, .social-link').forEach((link) => {
+    const href = (link.getAttribute('href') || '').toLowerCase();
+    const cls = link.className.toLowerCase();
+
+    const isFb = cls.includes('fb') || href.includes('facebook.com') || href.includes('fb.com');
+    const isIg = cls.includes('ig') || href.includes('instagram.com');
+    const isTt = cls.includes('tt') || href.includes('tiktok.com');
+
+    if (isFb) {
+      link.classList.add('social-link', 'fb');
+      link.setAttribute('aria-label', 'Facebook');
+      link.innerHTML = 'F';
+    } else if (isIg) {
+      link.classList.add('social-link', 'ig');
+      link.setAttribute('aria-label', 'Instagram');
+      link.innerHTML = `
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5" ry="5"></rect>
+          <circle cx="12" cy="12" r="4"></circle>
+          <circle cx="17.5" cy="6.5" r="1"></circle>
+        </svg>
+      `;
+    } else if (isTt) {
+      link.classList.add('social-link', 'tt');
+      link.setAttribute('aria-label', 'TikTok');
+      link.innerHTML = 'TT';
+    }
+  });
 }
 
 /* =========================================================
@@ -713,99 +767,105 @@ function closeCartDrawer() {
 /* =========================================================
    GLOBAL SEARCH MODAL & MOBILE MENU
    ========================================================= */
-function ensureSearchModalExists() {
-  if (document.getElementById('searchModal')) return;
+function renderSearchResults(keyword) {
+  const resultsBox = document.getElementById('searchResultsList');
+  if (!resultsBox) return;
 
-  const searchHTML = `
-    <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchModalTitle">
-      <div class="search-modal-box">
-        <div class="search-modal-top">
-          <h3 id="searchModalTitle">Cari Koleksi Tenun</h3>
-          <button type="button" class="search-close-btn" id="closeSearchBtn" aria-label="Tutup Pencarian">&times;</button>
+  const q = String(keyword || '').trim().toLowerCase();
+  const matches = q
+    ? PRODUCTS.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q)
+      )
+    : PRODUCTS.slice(0, 5);
+
+  if (!matches.length) {
+    resultsBox.innerHTML = `<p style="text-align:center; padding:20px; color:#5c4340;">Produk "${keyword}" tidak ditemukan.</p>`;
+    return;
+  }
+
+  resultsBox.innerHTML = matches
+    .map(
+      (p) => `
+      <div class="search-result-item">
+        <div class="search-result-left">
+          <img src="${p.image}" alt="${p.name}" onerror="this.src='assets/images/produk-1.jpg'">
+          <div class="search-result-info">
+            <h4>${p.name}</h4>
+            <span>${p.priceFormatted}</span>
+          </div>
         </div>
-        <div class="search-input-wrap">
-          <input type="text" id="searchInput" class="search-input" placeholder="Ketik nama produk, motif, atau kategori..." autocomplete="off">
-        </div>
-        <div class="search-results-list" id="searchResultsList"></div>
+        <button type="button" class="search-result-btn" data-open-product="${p.id}">Pilih</button>
       </div>
-    </div>
-  `;
+    `
+    )
+    .join('');
+}
 
-  document.body.insertAdjacentHTML('beforeend', searchHTML);
+function ensureSearchModalExists() {
+  let modal = document.getElementById('searchModal');
+  if (!modal) {
+    const searchHTML = `
+      <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchModalTitle">
+        <div class="search-modal-box">
+          <div class="search-modal-top">
+            <h3 id="searchModalTitle">Cari Koleksi Tenun</h3>
+            <button type="button" class="search-close-btn" id="closeSearchBtn" aria-label="Tutup Pencarian">&times;</button>
+          </div>
+          <div class="search-input-wrap">
+            <input type="text" id="searchInput" class="search-input" placeholder="Ketik nama produk, motif, atau kategori..." autocomplete="off">
+          </div>
+          <div class="search-results-list" id="searchResultsList"></div>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', searchHTML);
+    modal = document.getElementById('searchModal');
+  }
+
+  if (!modal.dataset.bound) {
+    modal.dataset.bound = '1';
+    const closeBtn = document.getElementById('closeSearchBtn');
+    const input = document.getElementById('searchInput');
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', closeSearchModal);
+    }
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeSearchModal();
+    });
+
+    if (input) {
+      input.addEventListener('input', (e) => {
+        renderSearchResults(e.target.value);
+      });
+    }
+  }
+
+  return modal;
+}
+
+function openSearchModal() {
+  const modal = ensureSearchModalExists();
+  const input = document.getElementById('searchInput');
+  modal.classList.add('open');
+  if (input) {
+    input.value = '';
+    renderSearchResults('');
+    setTimeout(() => input.focus(), 60);
+  }
+}
+
+function closeSearchModal() {
+  const modal = document.getElementById('searchModal');
+  if (modal) modal.classList.remove('open');
 }
 
 function initSearchModal() {
   ensureSearchModalExists();
-
-  const openBtn =
-    document.getElementById('openSearchBtn') ||
-    document.querySelector('.search-trigger');
-  const modal = document.getElementById('searchModal');
-  const closeBtn = document.getElementById('closeSearchBtn');
-  const input = document.getElementById('searchInput');
-  const resultsBox = document.getElementById('searchResultsList');
-
-  if (!modal || !input || !resultsBox) return;
-
-  function renderResults(keyword) {
-    const q = keyword.trim().toLowerCase();
-    const matches = q
-      ? PRODUCTS.filter(
-          (p) =>
-            p.name.toLowerCase().includes(q) ||
-            p.category.toLowerCase().includes(q) ||
-            p.description.toLowerCase().includes(q)
-        )
-      : PRODUCTS.slice(0, 5);
-
-    if (!matches.length) {
-      resultsBox.innerHTML = `<p style="text-align:center; padding:20px; color:#5c4340;">Produk "${keyword}" tidak ditemukan.</p>`;
-      return;
-    }
-
-    resultsBox.innerHTML = matches
-      .map(
-        (p) => `
-        <div class="search-result-item">
-          <div class="search-result-left">
-            <img src="${p.image}" alt="${p.name}" onerror="this.src='assets/images/produk-1.jpg'">
-            <div class="search-result-info">
-              <h4>${p.name}</h4>
-              <span>${p.priceFormatted}</span>
-            </div>
-          </div>
-          <button type="button" class="search-result-btn" data-open-product="${p.id}">Pilih</button>
-        </div>
-      `
-      )
-      .join('');
-  }
-
-  function openSearch() {
-    modal.classList.add('open');
-    input.value = '';
-    renderResults('');
-    setTimeout(() => input.focus(), 80);
-  }
-
-  if (openBtn) {
-    openBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      openSearch();
-    });
-  }
-
-  if (closeBtn) {
-    closeBtn.addEventListener('click', () => modal.classList.remove('open'));
-  }
-
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) modal.classList.remove('open');
-  });
-
-  input.addEventListener('input', (e) => {
-    renderResults(e.target.value);
-  });
 }
 
 function initMobileMenu() {
@@ -819,22 +879,28 @@ function initMobileMenu() {
 }
 
 /* =========================================================
-   GLOBAL DELEGATION (KLIK PRODUK / TOMBOL BELI / ESC KEY)
+   GLOBAL DELEGATION (SEARCH, PRODUK, BELI, ESC KEY)
    ========================================================= */
 document.addEventListener('click', (e) => {
-  const trigger = e.target.closest('[data-open-product]');
-  if (trigger) {
+  const searchTrigger = e.target.closest('#openSearchBtn, .search-trigger, [data-open-search]');
+  if (searchTrigger) {
     e.preventDefault();
-    const searchModal = document.getElementById('searchModal');
-    if (searchModal) searchModal.classList.remove('open');
-    openProductModal(trigger.getAttribute('data-open-product'));
+    searchTrigger.blur();
+    openSearchModal();
+    return;
+  }
+
+  const productTrigger = e.target.closest('[data-open-product]');
+  if (productTrigger) {
+    e.preventDefault();
+    closeSearchModal();
+    openProductModal(productTrigger.getAttribute('data-open-product'));
   }
 });
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    const searchModal = document.getElementById('searchModal');
-    if (searchModal) searchModal.classList.remove('open');
+    closeSearchModal();
     closeProductModal();
     closeCartDrawer();
   }
@@ -842,6 +908,7 @@ document.addEventListener('keydown', (e) => {
 
 document.addEventListener('DOMContentLoaded', () => {
   initHeaderCartIcon();
+  initFooterBranding();
   initBestsellers();
   initCatalog();
   initSearchModal();
