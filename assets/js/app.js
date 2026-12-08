@@ -10,7 +10,7 @@ const PRODUCTS = [
   {
     id: 1,
     name: 'Set Kain Tenun Songket Riau Tradisional Lengkap Selendang - Kain Tenun Mamak Merah Emas (Katun)',
-    category: 'Set Kain Tenun',
+    category: 'Set Kain & Selendang',
     price: 1889000,
     priceFormatted: 'Rp1.889.000',
     image: 'assets/images/produk-1.jpg',
@@ -22,7 +22,7 @@ const PRODUCTS = [
   {
     id: 2,
     name: 'Tanjak Melayu Riau Tenun Songket Pria Dewasa All Size - Tanjak Tenun Riau Hitam',
-    category: 'Tanjak Melayu',
+    category: 'Aksesoris Melayu',
     price: 245000,
     priceFormatted: 'Rp245.000',
     image: 'assets/images/produk-2.jpg',
@@ -35,7 +35,7 @@ const PRODUCTS = [
   {
     id: 3,
     name: 'Kain Tenun Bapak Hitam Motif Tidak Padat Songket Riau - Kain Samping Melayu Bunga Tabur Siku Awan',
-    category: 'Kain Tenun',
+    category: 'Kain Samping / Rumpak',
     price: 1333000,
     priceFormatted: 'Rp1.333.000',
     image: 'assets/images/produk-3.jpg',
@@ -47,7 +47,7 @@ const PRODUCTS = [
   {
     id: 4,
     name: 'Kemeja Tenun Riau Pria',
-    category: 'Pakaian Pria',
+    category: 'Pakaian Tenun',
     price: 499000,
     priceFormatted: 'Rp499.000',
     image: 'assets/images/produk-4.jpg',
@@ -60,7 +60,7 @@ const PRODUCTS = [
   {
     id: 5,
     name: 'Kain Tenun Bapak (Rumpak / Kain Samping Pria) - Tenun Khas Riau Warna Kombinasi',
-    category: 'Kain Tenun',
+    category: 'Kain Samping / Rumpak',
     price: 1850000,
     priceFormatted: 'Rp1.850.000',
     image: 'assets/images/produk-5.jpg',
@@ -72,7 +72,7 @@ const PRODUCTS = [
   {
     id: 6,
     name: 'Kain Tenun Melayu Riau Kain Bapak Motif Bunga Cengkeh Bertali Air',
-    category: 'Kain Tenun',
+    category: 'Kain Samping / Rumpak',
     price: 1550000,
     priceFormatted: 'Rp1.550.000',
     image: 'assets/images/produk-6.jpg',
@@ -84,7 +84,7 @@ const PRODUCTS = [
   {
     id: 7,
     name: 'Kain Tenun Riau Kain Mamak Motif Bunga Cengkeh Bertali Air Tenun Melayu Asli',
-    category: 'Kain Tenun',
+    category: 'Kain Samping / Rumpak',
     price: 1650000,
     priceFormatted: 'Rp1.650.000',
     image: 'assets/images/produk-7.jpg',
@@ -96,7 +96,7 @@ const PRODUCTS = [
   {
     id: 8,
     name: 'Kain Tenun Melayu Riau Kain Mamak Motif Tampuk Manggis Siku Awan',
-    category: 'Kain Tenun',
+    category: 'Kain Samping / Rumpak',
     price: 1750000,
     priceFormatted: 'Rp1.750.000',
     image: 'assets/images/produk-8.jpg',
@@ -108,7 +108,7 @@ const PRODUCTS = [
   {
     id: 9,
     name: 'Kain Tenun Riau Kain Bapak Motif Bunga Cengkeh Pucuk Rebung Beradu',
-    category: 'Kain Tenun',
+    category: 'Kain Samping / Rumpak',
     price: 1690000,
     priceFormatted: 'Rp1.690.000',
     image: 'assets/images/produk-9.jpg',
@@ -120,7 +120,7 @@ const PRODUCTS = [
   {
     id: 10,
     name: 'Tanjak Melayu Riau Tenun Songket Pria Dewasa All Size - Tanjak Tenun Riau Hijau',
-    category: 'Tanjak Melayu',
+    category: 'Aksesoris Melayu',
     price: 245000,
     priceFormatted: 'Rp245.000',
     image: 'assets/images/produk-10.jpg',
