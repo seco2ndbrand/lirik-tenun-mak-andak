@@ -132,6 +132,16 @@ const PRODUCTS = [
   }
 ];
 
+function normalizeCategoryKey(str) {
+  const s = String(str || '').toLowerCase().trim();
+  if (!s || s === 'semua' || s === 'semua produk') return 'all';
+  if (s.includes('pakaian') || s.includes('kemeja') || s.includes('baju')) return 'pakaian';
+  if (s.includes('set kain') || s.includes('selendang')) return 'set';
+  if (s.includes('tanjak') || s.includes('aksesoris') || s.includes('aksesori')) return 'aksesoris';
+  if (s.includes('kain') || s.includes('samping') || s.includes('rumpak')) return 'kain';
+  return s;
+}
+
 function formatRupiah(num) {
   return 'Rp' + Number(num || 0).toLocaleString('id-ID');
 }
@@ -250,11 +260,12 @@ function initCatalog() {
   const filterButtons = document.querySelectorAll('.category-btn');
   if (!grid || !filterButtons.length) return;
 
-  function renderCategory(categoryName) {
+  function renderCategory(rawCategory) {
+    const targetKey = normalizeCategoryKey(rawCategory);
     const filtered =
-      categoryName === 'Semua'
+      targetKey === 'all'
         ? PRODUCTS
-        : PRODUCTS.filter((p) => p.category === categoryName);
+        : PRODUCTS.filter((p) => normalizeCategoryKey(p.category) === targetKey);
 
     if (!filtered.length) {
       grid.innerHTML = `<div class="catalog-empty">Belum ada produk pada kategori ini.</div>`;
@@ -268,11 +279,12 @@ function initCatalog() {
     btn.addEventListener('click', () => {
       filterButtons.forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
-      renderCategory(btn.getAttribute('data-category'));
+      renderCategory(btn.getAttribute('data-category') || btn.textContent);
     });
   });
 
-  renderCategory('Semua');
+  const activeBtn = document.querySelector('.category-btn.active') || filterButtons[0];
+  renderCategory(activeBtn ? (activeBtn.getAttribute('data-category') || activeBtn.textContent) : 'all');
 }
 
 /* =========================================================
@@ -303,7 +315,10 @@ function initHeaderCartIcon() {
     headerActions.prepend(cartBtn);
   }
 
-  cartBtn.addEventListener('click', openCartDrawer);
+  cartBtn.addEventListener('click', () => {
+    cartBtn.blur();
+    openCartDrawer();
+  });
   updateCartBadge();
 }
 
@@ -449,7 +464,6 @@ function openProductModal(productId) {
   mainImg.src = product.image;
   mainImg.alt = product.name;
 
-  // 3 thumbnail menggunakan foto utama sesuai permintaan
   const thumbsWrap = document.getElementById('pdThumbs');
   thumbsWrap.innerHTML = [0, 1, 2]
     .map(
@@ -468,7 +482,6 @@ function openProductModal(productId) {
     });
   });
 
-  // Render opsi Ukuran (hanya tampil untuk Kemeja & Tanjak)
   const sizeGroup = document.getElementById('pdSizeGroup');
   const sizeOptions = document.getElementById('pdSizeOptions');
   if (product.sizes && product.sizes.length) {
@@ -494,7 +507,6 @@ function openProductModal(productId) {
     sizeOptions.innerHTML = '';
   }
 
-  // Render opsi Warna (hanya tampil untuk Kemeja & Tanjak)
   const colorGroup = document.getElementById('pdColorGroup');
   const colorOptions = document.getElementById('pdColorOptions');
   if (product.colors && product.colors.length) {
