@@ -1,226 +1,804 @@
 /* =========================================================
-   LIRIK TENUN MAK ANDAK - DATA PRODUK, FILTER & PENCARIAN
+   LIRIK TENUN MAK ANDAK - MAIN JAVASCRIPT
+   (Detail Produk Modal, Keranjang Belanja & Checkout WA)
    ========================================================= */
 
-const WA_LINK = "https://wa.link/q5elx1";
+const WHATSAPP_NUMBER = '6282283866080';
+const CART_STORAGE_KEY = 'lirik_tenun_cart_v1';
 
-// Daftar lengkap produk sesuai seluruh desain katalog Figma
 const PRODUCTS = [
   {
     id: 1,
-    name: "Set Kain Tenun Songket Riau Tradisional Lengkap Selendang - Kain Tenun Mamak Merah Emas (Katun)",
-    price: "Rp1.889.000",
-    category: "Set Kain & Selendang",
+    name: 'Set Kain Tenun Songket Riau Tradisional Lengkap Selendang - Kain Tenun Mamak Merah Emas (Katun)',
+    category: 'Set Kain Tenun',
+    price: 1889000,
+    priceFormatted: 'Rp1.889.000',
+    image: 'assets/images/produk-1.jpg',
     bestseller: true,
-    image: "assets/images/produk-1.jpg"
+    sizes: [],
+    colors: [],
+    description: 'Set lengkap kain tenun songket Riau berbahan katun lembut dengan motif tradisional khas Melayu berwarna merah emas beserta selendang serasi. Elegan untuk acara adat, pernikahan, maupun hari besar.'
   },
   {
     id: 2,
-    name: "Tanjak Melayu Riau Tenun Songket Pria Dewasa All Size - Tanjak Tenun Riau Hitam",
-    price: "Rp245.000",
-    category: "Aksesoris Melayu",
+    name: 'Tanjak Melayu Riau Tenun Songket Pria Dewasa All Size - Tanjak Tenun Riau Hitam',
+    category: 'Tanjak Melayu',
+    price: 245000,
+    priceFormatted: 'Rp245.000',
+    image: 'assets/images/produk-2.jpg',
     bestseller: true,
-    image: "assets/images/produk-2.jpg"
+    sizes: ['All Size'],
+    colors: ['Hitam', 'Hijau'],
+    defaultColor: 'Hitam',
+    description: 'Tanjak khas Melayu Riau yang dibuat menggunakan kain tenun songket dengan motif tradisional yang indah. Memiliki tampilan elegan dan mencerminkan budaya Melayu, cocok untuk acara adat, pernikahan, maupun kegiatan formal.'
   },
   {
     id: 3,
-    name: "Kain Tenun Bapak Hitam Motif Tidak Padat Songket Riau - Kain Samping Melayu Bunga Tabur Siku Awan",
-    price: "Rp1.333.000",
-    category: "Kain Samping / Rumpak",
+    name: 'Kain Tenun Bapak Hitam Motif Tidak Padat Songket Riau - Kain Samping Melayu Bunga Tabur Siku Awan',
+    category: 'Kain Tenun',
+    price: 1333000,
+    priceFormatted: 'Rp1.333.000',
+    image: 'assets/images/produk-3.jpg',
     bestseller: true,
-    image: "assets/images/produk-3.jpg"
+    sizes: [],
+    colors: [],
+    description: 'Kain samping tenun songket Riau warna hitam elegan dengan motif bunga tabur dan siku awan yang tidak padat. Nyaman dikenakan bersama baju kurung teluk belanga.'
   },
   {
     id: 4,
-    name: "Kemeja Tenun Riau Pria",
-    price: "Rp500.000",
-    category: "Pakaian Tenun",
+    name: 'Kemeja Tenun Riau Pria',
+    category: 'Pakaian Pria',
+    price: 499000,
+    priceFormatted: 'Rp499.000',
+    image: 'assets/images/produk-4.jpg',
     bestseller: false,
-    image: "assets/images/produk-4.jpg"
+    sizes: ['S', 'M', 'L', 'XL'],
+    colors: ['Marun'],
+    defaultColor: 'Marun',
+    description: 'Kemeja pria berbahan tenun asli Riau dengan potongan modern yang rapi dan nyaman dipakai sepanjang hari. Memberikan sentuhan wibawa khas Melayu pada acara formal maupun semi-formal.'
   },
   {
     id: 5,
-    name: "Kain Tenun Bapak (Rumpak / Kain Samping Pria) - Tenun Khas Riau Warna Kombinasi",
-    price: "Rp245.000",
-    category: "Kain Samping / Rumpak",
+    name: 'Kain Tenun Bapak (Rumpak / Kain Samping Pria) - Tenun Khas Riau Warna Kombinasi',
+    category: 'Kain Tenun',
+    price: 1850000,
+    priceFormatted: 'Rp1.850.000',
+    image: 'assets/images/produk-5.jpg',
     bestseller: false,
-    image: "assets/images/produk-5.jpg"
+    sizes: [],
+    colors: [],
+    description: 'Rumpak atau kain samping tenun khas Riau dengan perpaduan warna klasik yang mewah dan detail tenunan halus hasil karya perajin lokal Pekanbaru.'
   },
   {
     id: 6,
-    name: "Kain Tenun Melayu Riau Kain Bapak Motif Bunga Cengkeh Bertali Air",
-    price: "Rp245.000",
-    category: "Kain Samping / Rumpak",
+    name: 'Kain Tenun Melayu Riau Kain Bapak Motif Bunga Cengkeh Bertali Air',
+    category: 'Kain Tenun',
+    price: 1550000,
+    priceFormatted: 'Rp1.550.000',
+    image: 'assets/images/produk-6.jpg',
     bestseller: false,
-    image: "assets/images/produk-6.jpg"
+    sizes: [],
+    colors: [],
+    description: 'Kain tenun pria bermotif filosofis Bunga Cengkeh Bertali Air yang melambangkan kemakmuran serta persaudaraan yang erat dalam budaya Melayu Riau.'
   },
   {
     id: 7,
-    name: "Kain Tenun Riau Kain Mamak Motif Bunga Cengkeh Bertali Air Tenun Melayu Asli",
-    price: "Rp1.700.000",
-    category: "Set Kain & Selendang",
+    name: 'Kain Tenun Riau Kain Mamak Motif Bunga Cengkeh Bertali Air Tenun Melayu Asli',
+    category: 'Kain Tenun',
+    price: 1650000,
+    priceFormatted: 'Rp1.650.000',
+    image: 'assets/images/produk-7.jpg',
     bestseller: false,
-    image: "assets/images/produk-7.jpg"
+    sizes: [],
+    colors: [],
+    description: 'Kain tenun perempuan (Kain Mamak) asli Melayu Riau dengan motif Bunga Cengkeh Bertali Air yang anggun, ringan, dan berkilau lembut saat dikenakan.'
   },
   {
     id: 8,
-    name: "Kain Tenun Melayu Riau Kain Mamak Motif Tampuk Manggis Siku Awan",
-    price: "Rp1.700.000",
-    category: "Set Kain & Selendang",
+    name: 'Kain Tenun Melayu Riau Kain Mamak Motif Tampuk Manggis Siku Awan',
+    category: 'Kain Tenun',
+    price: 1750000,
+    priceFormatted: 'Rp1.750.000',
+    image: 'assets/images/produk-8.jpg',
     bestseller: false,
-    image: "assets/images/produk-8.jpg"
+    sizes: [],
+    colors: [],
+    description: 'Kain tenun songket perempuan bermotif Tampuk Manggis dan Siku Awan yang melambangkan kejujuran serta keluhuran budi pekerti khas tenun Siak dan Riau.'
   },
   {
     id: 9,
-    name: "Kain Tenun Riau Kain Bapak Motif Bunga Cengkeh Pucuk Rebung Beradu",
-    price: "Rp1.700.000",
-    category: "Set Kain & Selendang",
+    name: 'Kain Tenun Riau Kain Bapak Motif Bunga Cengkeh Pucuk Rebung Beradu',
+    category: 'Kain Tenun',
+    price: 1690000,
+    priceFormatted: 'Rp1.690.000',
+    image: 'assets/images/produk-9.jpg',
     bestseller: false,
-    image: "assets/images/produk-9.jpg"
+    sizes: [],
+    colors: [],
+    description: 'Kain samping pria dengan kombinasi motif Bunga Cengkeh dan Pucuk Rebung Beradu yang melambangkan harapan baik, keteguhan, dan kehormatan.'
   },
   {
     id: 10,
-    name: "Tanjak Melayu Riau Tenun Songket Pria Dewasa All Size - Tanjak Tenun Riau Hijau",
-    price: "Rp245.000",
-    category: "Aksesoris Melayu",
+    name: 'Tanjak Melayu Riau Tenun Songket Pria Dewasa All Size - Tanjak Tenun Riau Hijau',
+    category: 'Tanjak Melayu',
+    price: 245000,
+    priceFormatted: 'Rp245.000',
+    image: 'assets/images/produk-10.jpg',
     bestseller: false,
-    image: "assets/images/produk-10.jpg"
+    sizes: ['All Size'],
+    colors: ['Hitam', 'Hijau'],
+    defaultColor: 'Hijau',
+    description: 'Tanjak Melayu Riau berbahan tenun songket warna hijau zamrud dengan ikatan kokoh dan rapi. Ukuran All Size dewasa yang nyaman dipakai untuk berbagai acara resmi maupun adat.'
   }
 ];
 
-document.addEventListener("DOMContentLoaded", () => {
-  initMobileMenu();
-  initSearchModal();
-  initCatalogFilter();
-});
+function formatRupiah(num) {
+  return 'Rp' + Number(num || 0).toLocaleString('id-ID');
+}
 
-/* 1. Toggle Menu Mobile */
-function initMobileMenu() {
-  const menuBtn = document.getElementById("mobileMenuBtn");
-  const navMenu = document.getElementById("navMenu");
-  if (!menuBtn || !navMenu) return;
+function getWhatsAppUrl(message) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
 
-  menuBtn.addEventListener("click", () => {
-    navMenu.classList.toggle("open");
+function getCart() {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveCart(cart) {
+  try {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  } catch (e) {
+    // Ignore storage error
+  }
+  updateCartBadge();
+}
+
+function updateCartBadge() {
+  const cart = getCart();
+  const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+  const badges = document.querySelectorAll('.cart-count-badge');
+  badges.forEach((badge) => {
+    badge.textContent = totalQty;
+    badge.style.display = totalQty > 0 ? 'flex' : 'none';
   });
 }
 
-/* 2. Modal Pencarian Produk (Aktif di Semua Halaman) */
-function initSearchModal() {
-  const openBtn = document.getElementById("openSearchBtn");
-  const closeBtn = document.getElementById("closeSearchBtn");
-  const modal = document.getElementById("searchModal");
-  const input = document.getElementById("searchInput");
-  const resultsBox = document.getElementById("searchResults");
+function addItemToCart(product, selectedSize, selectedColor, qty) {
+  const cart = getCart();
+  const key = `${product.id}__${selectedSize || ''}__${selectedColor || ''}`;
+  const existing = cart.find((item) => item.key === key);
 
-  if (!openBtn || !modal || !input || !resultsBox) return;
+  if (existing) {
+    existing.qty += qty;
+  } else {
+    cart.push({
+      key,
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      image: product.image,
+      size: selectedSize || '',
+      color: selectedColor || '',
+      qty
+    });
+  }
 
-  function renderSearchResults(keyword = "") {
-    const query = keyword.trim().toLowerCase();
-    const filtered = PRODUCTS.filter(
-      (item) =>
-        item.name.toLowerCase().includes(query) ||
-        item.category.toLowerCase().includes(query)
-    );
+  saveCart(cart);
+  showToast('Produk ditambahkan ke keranjang');
+}
 
-    if (filtered.length === 0) {
-      resultsBox.innerHTML = `<p style="text-align:center; padding: 20px; color: #5c4340;">Produk tidak ditemukan. Coba kata kunci lain seperti <strong>Tanjak</strong>, <strong>Songket</strong>, atau <strong>Kemeja</strong>.</p>`;
-      return;
-    }
+function showToast(text) {
+  let toast = document.getElementById('ltToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'ltToast';
+    toast.className = 'lt-toast';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = text;
+  toast.classList.add('show');
+  clearTimeout(window.__ltToastTimer);
+  window.__ltToastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 2400);
+}
 
-    resultsBox.innerHTML = filtered
-      .map(
-        (item) => `
-        <div class="search-result-item">
-          <div class="search-result-left">
-            <img src="${item.image}" alt="${item.name}" onerror="this.src='assets/images/produk-1.jpg'">
-            <div class="search-result-info">
-              <h4>${item.name}</h4>
-              <span>${item.price}</span>
-            </div>
-          </div>
-          <a href="${WA_LINK}" target="_blank" rel="noopener noreferrer" class="search-result-btn">Beli</a>
+/* =========================================================
+   RENDER KARTU PRODUK (KLIK MEMBUKA MODAL DETAIL PRODUK)
+   ========================================================= */
+function createProductCardHTML(product, withBestsellerBadge = false) {
+  const card = `
+    <article class="product-card" data-product-id="${product.id}">
+      <div>
+        <div class="product-img-wrap product-clickable" data-open-product="${product.id}" title="Lihat detail ${product.name}">
+          <img src="${product.image}" alt="${product.name}" loading="lazy" onerror="this.src='assets/images/produk-1.jpg'">
         </div>
-      `
-      )
-      .join("");
+        <h3 class="product-title product-clickable" data-open-product="${product.id}">${product.name}</h3>
+      </div>
+      <div>
+        <p class="product-price">${product.priceFormatted}</p>
+        <button type="button" class="btn-beli" data-open-product="${product.id}">Beli</button>
+      </div>
+    </article>
+  `;
+
+  if (withBestsellerBadge) {
+    return `
+      <div class="bestseller-slot">
+        <span class="badge-terlaris">PRODUK TERLARIS</span>
+        ${card}
+      </div>
+    `;
   }
-
-  openBtn.addEventListener("click", () => {
-    modal.classList.add("open");
-    input.value = "";
-    renderSearchResults("");
-    setTimeout(() => input.focus(), 100);
-  });
-
-  closeBtn.addEventListener("click", () => {
-    modal.classList.remove("open");
-  });
-
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) {
-      modal.classList.remove("open");
-    }
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal.classList.contains("open")) {
-      modal.classList.remove("open");
-    }
-  });
-
-  input.addEventListener("input", (e) => {
-    renderSearchResults(e.target.value);
-  });
+  return card;
 }
 
-/* 3. Filter Kategori Interaktif di Halaman Katalog */
-function initCatalogFilter() {
-  const catalogGrid = document.getElementById("catalogGrid");
-  const categoryBtns = document.querySelectorAll(".category-btn");
+function initBestsellers() {
+  const container = document.getElementById('bestsellerGrid');
+  if (!container) return;
+  const bestsellers = PRODUCTS.filter((p) => p.bestseller);
+  container.innerHTML = bestsellers.map((item) => createProductCardHTML(item, true)).join('');
+}
 
-  if (!catalogGrid || categoryBtns.length === 0) return;
+function initCatalog() {
+  const grid = document.getElementById('catalogGrid');
+  const filterButtons = document.querySelectorAll('.category-btn');
+  if (!grid || !filterButtons.length) return;
 
-  function renderCatalog(category = "Semua Produk") {
+  function renderCategory(categoryName) {
     const filtered =
-      category === "Semua Produk"
+      categoryName === 'Semua'
         ? PRODUCTS
-        : PRODUCTS.filter((item) => item.category === category);
+        : PRODUCTS.filter((p) => p.category === categoryName);
 
-    if (filtered.length === 0) {
-      catalogGrid.innerHTML = `<div class="catalog-empty">Belum ada produk pada kategori ini.</div>`;
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="catalog-empty">Belum ada produk pada kategori ini.</div>`;
       return;
     }
 
-    catalogGrid.innerHTML = filtered
-      .map(
-        (item) => `
-        <article class="product-card">
-          <div>
-            <div class="product-img-wrap">
-              <img src="${item.image}" alt="${item.name}" onerror="this.src='assets/images/produk-1.jpg'">
-            </div>
-            <h3 class="product-title">${item.name}</h3>
-          </div>
-          <div>
-            <p class="product-price">${item.price}</p>
-            <a href="${WA_LINK}" target="_blank" rel="noopener noreferrer" class="btn-beli">Beli</a>
-          </div>
-        </article>
-      `
-      )
-      .join("");
+    grid.innerHTML = filtered.map((item) => createProductCardHTML(item, false)).join('');
   }
 
-  categoryBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      categoryBtns.forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const selectedCategory = btn.getAttribute("data-category");
-      renderCatalog(selectedCategory);
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      filterButtons.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCategory(btn.getAttribute('data-category'));
     });
   });
 
-  // Render awal saat halaman katalog dibuka
-  renderCatalog("Semua Produk");
+  renderCategory('Semua');
 }
+
+/* =========================================================
+   INJECT IKON KERANJANG KE HEADER SEMUA HALAMAN
+   ========================================================= */
+function initHeaderCartIcon() {
+  const headerActions = document.querySelector('.header-actions');
+  const searchBtn = document.getElementById('openSearchBtn');
+  if (!headerActions || document.getElementById('openCartBtn')) return;
+
+  const cartBtn = document.createElement('button');
+  cartBtn.type = 'button';
+  cartBtn.id = 'openCartBtn';
+  cartBtn.className = 'cart-trigger';
+  cartBtn.setAttribute('aria-label', 'Keranjang Belanja');
+  cartBtn.innerHTML = `
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="9" cy="21" r="1"></circle>
+      <circle cx="20" cy="21" r="1"></circle>
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+    </svg>
+    <span class="cart-count-badge" style="display:none;">0</span>
+  `;
+
+  if (searchBtn && searchBtn.nextSibling) {
+    headerActions.insertBefore(cartBtn, searchBtn.nextSibling);
+  } else {
+    headerActions.prepend(cartBtn);
+  }
+
+  cartBtn.addEventListener('click', openCartDrawer);
+  updateCartBadge();
+}
+
+/* =========================================================
+   POP-UP DETAIL PRODUK & PILIH PESANAN (SESUAI DESAIN FIGMA)
+   ========================================================= */
+let activeModalProduct = null;
+let modalSelectedSize = '';
+let modalSelectedColor = '';
+let modalQty = 1;
+
+function ensureProductModalExists() {
+  if (document.getElementById('productDetailModal')) return;
+
+  const modalHTML = `
+    <div class="pd-modal" id="productDetailModal" role="dialog" aria-modal="true" aria-labelledby="pdTitle">
+      <div class="pd-modal-box">
+        <button type="button" class="pd-close-btn" id="closePdModal" aria-label="Tutup Detail Produk">&times;</button>
+        <div class="pd-grid">
+          <div class="pd-gallery">
+            <div class="pd-main-img">
+              <img id="pdMainImg" src="" alt="" onerror="this.src='assets/images/produk-1.jpg'">
+            </div>
+            <div class="pd-thumbs" id="pdThumbs"></div>
+          </div>
+
+          <div class="pd-info">
+            <span class="pd-category-pill" id="pdCategory"></span>
+            <h2 class="pd-title" id="pdTitle"></h2>
+            <p class="pd-desc" id="pdDesc"></p>
+            <div class="pd-divider"><span>&#10022;</span></div>
+            <p class="pd-price" id="pdUnitPrice"></p>
+          </div>
+
+          <div class="pd-order-card">
+            <div class="pd-order-header">Pilih Detail Pesanan</div>
+
+            <div class="pd-option-group" id="pdSizeGroup">
+              <label class="pd-option-label">Ukuran</label>
+              <div class="pd-option-pills" id="pdSizeOptions"></div>
+            </div>
+
+            <div class="pd-option-group" id="pdColorGroup">
+              <label class="pd-option-label">Warna</label>
+              <div class="pd-option-pills" id="pdColorOptions"></div>
+            </div>
+
+            <div class="pd-qty-block">
+              <label class="pd-option-label">Kuantitas</label>
+              <div class="pd-qty-control">
+                <button type="button" id="pdQtyMinus" aria-label="Kurangi jumlah">&minus;</button>
+                <span id="pdQtyValue">1</span>
+                <button type="button" id="pdQtyPlus" aria-label="Tambah jumlah">+</button>
+              </div>
+            </div>
+
+            <div class="pd-total-row">
+              <span>Total Harga</span>
+              <strong id="pdTotalPrice">Rp0</strong>
+            </div>
+
+            <div class="pd-action-buttons">
+              <button type="button" class="btn-pd-cart" id="pdAddToCartBtn">+ Keranjang</button>
+              <button type="button" class="btn-pd-wa" id="pdBuyNowWaBtn">Lanjut ke WhatsApp</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+  const modal = document.getElementById('productDetailModal');
+  document.getElementById('closePdModal').addEventListener('click', closeProductModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeProductModal();
+  });
+
+  document.getElementById('pdQtyMinus').addEventListener('click', () => {
+    if (modalQty > 1) {
+      modalQty -= 1;
+      updateProductModalTotals();
+    }
+  });
+
+  document.getElementById('pdQtyPlus').addEventListener('click', () => {
+    modalQty += 1;
+    updateProductModalTotals();
+  });
+
+  document.getElementById('pdAddToCartBtn').addEventListener('click', () => {
+    if (!activeModalProduct) return;
+    addItemToCart(activeModalProduct, modalSelectedSize, modalSelectedColor, modalQty);
+    closeProductModal();
+    openCartDrawer();
+  });
+
+  document.getElementById('pdBuyNowWaBtn').addEventListener('click', () => {
+    if (!activeModalProduct) return;
+    const total = activeModalProduct.price * modalQty;
+    let lines = [
+      'Assalamualaikum Lirik Tenun Mak Andak, saya ingin memesan:',
+      '',
+      `• *Produk:* ${activeModalProduct.name}`
+    ];
+    if (modalSelectedSize) lines.push(`• *Ukuran:* ${modalSelectedSize}`);
+    if (modalSelectedColor) lines.push(`• *Warna:* ${modalSelectedColor}`);
+    lines.push(`• *Jumlah:* ${modalQty} pcs`);
+    lines.push(`• *Total Harga:* ${formatRupiah(total)}`);
+    lines.push('');
+    lines.push('Mohon informasi ketersediaan stok dan ongkos kirimnya. Terima kasih!');
+
+    window.open(getWhatsAppUrl(lines.join('\n')), '_blank', 'noopener');
+  });
+}
+
+function updateProductModalTotals() {
+  if (!activeModalProduct) return;
+  document.getElementById('pdQtyValue').textContent = modalQty;
+  document.getElementById('pdTotalPrice').textContent = formatRupiah(activeModalProduct.price * modalQty);
+}
+
+function openProductModal(productId) {
+  const product = PRODUCTS.find((p) => p.id === Number(productId));
+  if (!product) return;
+
+  ensureProductModalExists();
+  activeModalProduct = product;
+  modalQty = 1;
+  modalSelectedSize = product.sizes && product.sizes.length ? product.sizes[0] : '';
+  modalSelectedColor =
+    product.colors && product.colors.length
+      ? product.defaultColor || product.colors[0]
+      : '';
+
+  document.getElementById('pdCategory').textContent = product.category;
+  document.getElementById('pdTitle').textContent = product.name;
+  document.getElementById('pdDesc').textContent = product.description;
+  document.getElementById('pdUnitPrice').textContent = product.priceFormatted;
+
+  const mainImg = document.getElementById('pdMainImg');
+  mainImg.src = product.image;
+  mainImg.alt = product.name;
+
+  // 3 thumbnail menggunakan foto utama sesuai permintaan
+  const thumbsWrap = document.getElementById('pdThumbs');
+  thumbsWrap.innerHTML = [0, 1, 2]
+    .map(
+      (idx) => `
+      <button type="button" class="pd-thumb-btn ${idx === 0 ? 'active' : ''}" data-thumb-idx="${idx}">
+        <img src="${product.image}" alt="${product.name}" onerror="this.src='assets/images/produk-1.jpg'">
+      </button>
+    `
+    )
+    .join('');
+
+  thumbsWrap.querySelectorAll('.pd-thumb-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      thumbsWrap.querySelectorAll('.pd-thumb-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // Render opsi Ukuran (hanya tampil untuk Kemeja & Tanjak)
+  const sizeGroup = document.getElementById('pdSizeGroup');
+  const sizeOptions = document.getElementById('pdSizeOptions');
+  if (product.sizes && product.sizes.length) {
+    sizeGroup.style.display = 'block';
+    sizeOptions.innerHTML = product.sizes
+      .map(
+        (sz) => `
+        <button type="button" class="pd-pill-btn ${sz === modalSelectedSize ? 'active' : ''}" data-size="${sz}">
+          ${sz}
+        </button>
+      `
+      )
+      .join('');
+    sizeOptions.querySelectorAll('.pd-pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        modalSelectedSize = btn.getAttribute('data-size');
+        sizeOptions.querySelectorAll('.pd-pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+  } else {
+    sizeGroup.style.display = 'none';
+    sizeOptions.innerHTML = '';
+  }
+
+  // Render opsi Warna (hanya tampil untuk Kemeja & Tanjak)
+  const colorGroup = document.getElementById('pdColorGroup');
+  const colorOptions = document.getElementById('pdColorOptions');
+  if (product.colors && product.colors.length) {
+    colorGroup.style.display = 'block';
+    colorOptions.innerHTML = product.colors
+      .map(
+        (clr) => `
+        <button type="button" class="pd-pill-btn ${clr === modalSelectedColor ? 'active' : ''}" data-color="${clr}">
+          ${clr}
+        </button>
+      `
+      )
+      .join('');
+    colorOptions.querySelectorAll('.pd-pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        modalSelectedColor = btn.getAttribute('data-color');
+        colorOptions.querySelectorAll('.pd-pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+  } else {
+    colorGroup.style.display = 'none';
+    colorOptions.innerHTML = '';
+  }
+
+  updateProductModalTotals();
+  document.getElementById('productDetailModal').classList.add('open');
+}
+
+function closeProductModal() {
+  const modal = document.getElementById('productDetailModal');
+  if (modal) modal.classList.remove('open');
+}
+
+/* =========================================================
+   DRAWER KERANJANG BELANJA & CHECKOUT WHATSAPP
+   ========================================================= */
+function buildCartCheckoutMessage(cart) {
+  let grandTotal = 0;
+  const lines = ['Assalamualaikum Lirik Tenun Mak Andak, saya ingin memesan produk berikut:', ''];
+
+  cart.forEach((item, idx) => {
+    const subtotal = item.price * item.qty;
+    grandTotal += subtotal;
+    const details = [];
+    if (item.size) details.push(`Ukuran: ${item.size}`);
+    if (item.color) details.push(`Warna: ${item.color}`);
+    const variantText = details.length ? ` (${details.join(', ')})` : '';
+
+    lines.push(`${idx + 1}. *${item.name}*${variantText}`);
+    lines.push(`   Jumlah: ${item.qty} pcs — Subtotal: ${formatRupiah(subtotal)}`);
+  });
+
+  lines.push('');
+  lines.push(`*Total Keseluruhan: ${formatRupiah(grandTotal)}*`);
+  lines.push('Mohon informasi ketersediaan stok dan ongkos kirimnya. Terima kasih!');
+
+  return lines.join('\n');
+}
+
+function ensureCartDrawerExists() {
+  if (document.getElementById('cartDrawerOverlay')) return;
+
+  const drawerHTML = `
+    <div class="cart-overlay" id="cartDrawerOverlay">
+      <aside class="cart-drawer" role="dialog" aria-modal="true" aria-label="Keranjang Belanja">
+        <div class="cart-drawer-header">
+          <h3>Keranjang Pesanan</h3>
+          <button type="button" class="cart-close-btn" id="closeCartDrawer">&times;</button>
+        </div>
+        <div class="cart-drawer-body" id="cartDrawerBody"></div>
+        <div class="cart-drawer-footer" id="cartDrawerFooter"></div>
+      </aside>
+    </div>
+  `;
+
+  document.body.insertAdjacentHTML('beforeend', drawerHTML);
+
+  const overlay = document.getElementById('cartDrawerOverlay');
+  document.getElementById('closeCartDrawer').addEventListener('click', closeCartDrawer);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeCartDrawer();
+  });
+}
+
+function renderCartDrawer() {
+  ensureCartDrawerExists();
+  const body = document.getElementById('cartDrawerBody');
+  const footer = document.getElementById('cartDrawerFooter');
+  const cart = getCart();
+
+  if (!cart.length) {
+    body.innerHTML = `
+      <div class="cart-empty-state">
+        <p>Keranjang belanja Anda masih kosong.</p>
+        <span>Pilih kain tenun, kemeja, atau tanjak favorit Anda lalu tambahkan ke keranjang.</span>
+      </div>
+    `;
+    footer.innerHTML = '';
+    return;
+  }
+
+  let totalAmount = 0;
+  body.innerHTML = cart
+    .map((item) => {
+      const subtotal = item.price * item.qty;
+      totalAmount += subtotal;
+      const meta = [];
+      if (item.size) meta.push(`Ukuran: ${item.size}`);
+      if (item.color) meta.push(`Warna: ${item.color}`);
+
+      return `
+        <div class="cart-item-card">
+          <img src="${item.image}" alt="${item.name}" onerror="this.src='assets/images/produk-1.jpg'">
+          <div class="cart-item-info">
+            <h4>${item.name}</h4>
+            ${meta.length ? `<p class="cart-item-meta">${meta.join(' • ')}</p>` : ''}
+            <p class="cart-item-price">${formatRupiah(subtotal)}</p>
+            <div class="cart-item-controls">
+              <div class="cart-mini-qty">
+                <button type="button" data-cart-dec="${item.key}">&minus;</button>
+                <span>${item.qty}</span>
+                <button type="button" data-cart-inc="${item.key}">+</button>
+              </div>
+              <button type="button" class="cart-remove-btn" data-cart-del="${item.key}">Hapus</button>
+            </div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  footer.innerHTML = `
+    <div class="cart-summary-row">
+      <span>Total Pesanan</span>
+      <strong>${formatRupiah(totalAmount)}</strong>
+    </div>
+    <button type="button" class="btn-cart-checkout" id="cartCheckoutWaBtn">Lanjut ke WhatsApp</button>
+    <button type="button" class="btn-cart-copy" id="cartCopyMsgBtn">Salin Format Pesan</button>
+  `;
+
+  body.querySelectorAll('[data-cart-dec]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-cart-dec');
+      const current = getCart();
+      const target = current.find((i) => i.key === key);
+      if (!target) return;
+      if (target.qty > 1) {
+        target.qty -= 1;
+        saveCart(current);
+      } else {
+        saveCart(current.filter((i) => i.key !== key));
+      }
+      renderCartDrawer();
+    });
+  });
+
+  body.querySelectorAll('[data-cart-inc]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-cart-inc');
+      const current = getCart();
+      const target = current.find((i) => i.key === key);
+      if (!target) return;
+      target.qty += 1;
+      saveCart(current);
+      renderCartDrawer();
+    });
+  });
+
+  body.querySelectorAll('[data-cart-del]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-cart-del');
+      saveCart(getCart().filter((i) => i.key !== key));
+      renderCartDrawer();
+    });
+  });
+
+  document.getElementById('cartCheckoutWaBtn').addEventListener('click', () => {
+    const msg = buildCartCheckoutMessage(getCart());
+    window.open(getWhatsAppUrl(msg), '_blank', 'noopener');
+  });
+
+  document.getElementById('cartCopyMsgBtn').addEventListener('click', async () => {
+    const msg = buildCartCheckoutMessage(getCart());
+    try {
+      await navigator.clipboard.writeText(msg);
+      showToast('Format pesanan berhasil disalin');
+    } catch (e) {
+      showToast('Gagal menyalin otomatis, gunakan tombol WhatsApp');
+    }
+  });
+}
+
+function openCartDrawer() {
+  renderCartDrawer();
+  document.getElementById('cartDrawerOverlay').classList.add('open');
+}
+
+function closeCartDrawer() {
+  const overlay = document.getElementById('cartDrawerOverlay');
+  if (overlay) overlay.classList.remove('open');
+}
+
+/* =========================================================
+   GLOBAL SEARCH MODAL & MOBILE MENU
+   ========================================================= */
+function initSearchModal() {
+  const openBtn = document.getElementById('openSearchBtn');
+  const modal = document.getElementById('searchModal');
+  const closeBtn = document.getElementById('closeSearchBtn');
+  const input = document.getElementById('searchInput');
+  const resultsBox = document.getElementById('searchResultsList');
+
+  if (!openBtn || !modal || !input || !resultsBox) return;
+
+  function renderResults(keyword) {
+    const q = keyword.trim().toLowerCase();
+    const matches = q
+      ? PRODUCTS.filter(
+          (p) =>
+            p.name.toLowerCase().includes(q) ||
+            p.category.toLowerCase().includes(q)
+        )
+      : PRODUCTS.slice(0, 5);
+
+    if (!matches.length) {
+      resultsBox.innerHTML = `<p style="text-align:center; padding:20px; color:#5c4340;">Produk "${keyword}" tidak ditemukan.</p>`;
+      return;
+    }
+
+    resultsBox.innerHTML = matches
+      .map(
+        (p) => `
+        <div class="search-result-item">
+          <div class="search-result-left">
+            <img src="${p.image}" alt="${p.name}" onerror="this.src='assets/images/produk-1.jpg'">
+            <div class="search-result-info">
+              <h4>${p.name}</h4>
+              <span>${p.priceFormatted}</span>
+            </div>
+          </div>
+          <button type="button" class="search-result-btn" data-open-product="${p.id}">Pilih</button>
+        </div>
+      `
+      )
+      .join('');
+  }
+
+  openBtn.addEventListener('click', () => {
+    modal.classList.add('open');
+    input.value = '';
+    renderResults('');
+    setTimeout(() => input.focus(), 80);
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+  }
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.classList.remove('open');
+  });
+
+  input.addEventListener('input', (e) => {
+    renderResults(e.target.value);
+  });
+}
+
+function initMobileMenu() {
+  const toggleBtn = document.getElementById('mobileMenuBtn');
+  const navMenu = document.getElementById('navMenu');
+  if (!toggleBtn || !navMenu) return;
+
+  toggleBtn.addEventListener('click', () => {
+    navMenu.classList.toggle('open');
+  });
+}
+
+/* =========================================================
+   GLOBAL DELEGATION (KLIK PRODUK / TOMBOL BELI / ESC KEY)
+   ========================================================= */
+document.addEventListener('click', (e) => {
+  const trigger = e.target.closest('[data-open-product]');
+  if (trigger) {
+    e.preventDefault();
+    const searchModal = document.getElementById('searchModal');
+    if (searchModal) searchModal.classList.remove('open');
+    openProductModal(trigger.getAttribute('data-open-product'));
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const searchModal = document.getElementById('searchModal');
+    if (searchModal) searchModal.classList.remove('open');
+    closeProductModal();
+    closeCartDrawer();
+  }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  initHeaderCartIcon();
+  initBestsellers();
+  initCatalog();
+  initSearchModal();
+  initMobileMenu();
+});
