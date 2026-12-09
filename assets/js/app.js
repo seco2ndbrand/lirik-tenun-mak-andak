@@ -323,15 +323,26 @@ function initHeaderCartIcon() {
 }
 
 function initFooterBranding() {
-  const footerLogoLink = document.querySelector('.footer-logo');
-  if (footerLogoLink) {
-    const img = footerLogoLink.querySelector('img');
+  document.querySelectorAll('.site-footer').forEach((footer) => {
+    const inner = footer.querySelector('.footer-inner');
+    if (!inner) return;
+
+    let logoLink = inner.querySelector('.footer-logo');
+    if (!logoLink) {
+      logoLink = document.createElement('a');
+      logoLink.href = 'index.html';
+      logoLink.className = 'footer-logo';
+      logoLink.innerHTML = `<img src="assets/images/logo.png" alt="Lirik Tenun Mak Andak">`;
+      inner.prepend(logoLink);
+    }
+
+    const img = logoLink.querySelector('img');
     const ensureFallback = () => {
-      if (!footerLogoLink.querySelector('.footer-logo-fallback')) {
+      if (!logoLink.querySelector('.footer-logo-fallback')) {
         const span = document.createElement('span');
         span.className = 'footer-logo-fallback';
         span.textContent = 'LIRIK TENUN';
-        footerLogoLink.appendChild(span);
+        logoLink.appendChild(span);
       }
     };
 
@@ -341,10 +352,34 @@ function initFooterBranding() {
         img.style.display = 'none';
         ensureFallback();
       });
+      if (img.complete && img.naturalWidth === 0) {
+        img.style.display = 'none';
+        ensureFallback();
+      }
     } else {
       ensureFallback();
     }
-  }
+
+    let addressEl = inner.querySelector('.footer-address');
+    if (!addressEl) {
+      addressEl = document.createElement('p');
+      addressEl.className = 'footer-address';
+      addressEl.textContent = 'Jl. Tj. Jati Gg. Artesis No. 40, Pesisir, Lima Puluh, Pekanbaru, Riau 28155.';
+      logoLink.insertAdjacentElement('afterend', addressEl);
+    }
+
+    let socialsWrap = inner.querySelector('.footer-socials');
+    if (!socialsWrap) {
+      socialsWrap = document.createElement('div');
+      socialsWrap.className = 'footer-socials';
+      socialsWrap.innerHTML = `
+        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-link ig" aria-label="Instagram"></a>
+        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="social-link tt" aria-label="TikTok"></a>
+        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-link fb" aria-label="Facebook"></a>
+      `;
+      inner.appendChild(socialsWrap);
+    }
+  });
 
   document.querySelectorAll('.footer-socials a, .social-link').forEach((link) => {
     const href = (link.getAttribute('href') || '').toLowerCase();
@@ -357,21 +392,30 @@ function initFooterBranding() {
     if (isFb) {
       link.classList.add('social-link', 'fb');
       link.setAttribute('aria-label', 'Facebook');
-      link.innerHTML = 'F';
+      link.innerHTML = `
+        <svg class="fb-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="11" fill="#ffffff"></circle>
+          <path fill="#54100d" d="M13.6 19v-6.4h2.1l.3-2.5h-2.4V8.5c0-.7.2-1.2 1.2-1.2h1.3V5.1c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.1-3.2 3.2v1.9H9.5v2.5h2.2V19h1.9z"></path>
+        </svg>
+      `;
     } else if (isIg) {
       link.classList.add('social-link', 'ig');
       link.setAttribute('aria-label', 'Instagram');
       link.innerHTML = `
-        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="line-icon-svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="3" width="18" height="18" rx="5" ry="5"></rect>
           <circle cx="12" cy="12" r="4"></circle>
-          <circle cx="17.5" cy="6.5" r="1"></circle>
+          <circle cx="17.5" cy="6.5" r="1" fill="#ffffff" stroke="none"></circle>
         </svg>
       `;
     } else if (isTt) {
       link.classList.add('social-link', 'tt');
       link.setAttribute('aria-label', 'TikTok');
-      link.innerHTML = 'TT';
+      link.innerHTML = `
+        <svg class="line-icon-svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path>
+        </svg>
+      `;
     }
   });
 }
