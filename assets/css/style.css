@@ -1795,3 +1795,33 @@ section,
     top: 68px;
   }
 }
+/* =========================================================
+   FIX KATEGORI FILTER DI MOBILE (RAPI & SEJAJAR)
+   ========================================================= */
+@media (max-width: 820px) {
+  .category-sidebar {
+    padding: 20px 16px;
+  }
+
+  .category-sidebar h2 {
+    margin-bottom: 14px;
+    padding-left: 4px;
+  }
+
+  .category-list {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .category-btn {
+    width: 100%;
+    text-align: center;
+    padding: 11px 16px;
+    font-size: 13px;
+    line-height: 1.35;
+    border-radius: 999px;
+  }
+}
