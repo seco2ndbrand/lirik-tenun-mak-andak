@@ -870,45 +870,38 @@ a {
   align-items: center;
   justify-content: center;
   color: var(--white) !important;
-  background-color: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1.2px solid rgba(255, 255, 255, 0.45);
   transition: var(--transition);
   flex-shrink: 0;
 }
 
-.social-link svg {
-  width: 17px;
-  height: 17px;
-  stroke: var(--white);
-  fill: none;
-}
-
-.social-link.ig,
-.social-link.tt {
-  background-color: rgba(255, 255, 255, 0.12);
+.social-link .line-icon-svg {
+  width: 18px;
+  height: 18px;
 }
 
 .social-link.fb {
-  background-color: rgba(255, 255, 255, 0.12);
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: 15px;
-  font-weight: 800;
+  padding: 0;
+  border: none;
+  background-color: transparent;
 }
 
-.social-link:hover {
-  background-color: var(--white);
-  color: var(--maroon-dark) !important;
+.social-link .fb-icon-svg {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+
+.social-link.ig:hover,
+.social-link.tt:hover {
+  background-color: rgba(255, 255, 255, 0.2);
   border-color: var(--white);
   transform: translateY(-2px);
 }
 
-.social-link:hover svg {
-  stroke: var(--maroon-dark);
+.social-link.fb:hover {
+  transform: translateY(-2px) scale(1.04);
 }
 
 /* =========================================================
