@@ -941,20 +941,28 @@ function initSearchModal() {
 }
 
 function initMobileMenu() {
-  const toggleBtn = document.getElementById('mobileMenuBtn');
   const navMenu = document.getElementById('navMenu');
-  if (!toggleBtn || !navMenu) return;
+  if (!navMenu) return;
 
-  toggleBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    navMenu.classList.toggle('open');
-  });
+  document.addEventListener('click', (e) => {
+    const toggleBtn = e.target.closest('#mobileMenuBtn');
+    if (toggleBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      navMenu.classList.toggle('open');
+      return;
+    }
 
-  navMenu.querySelectorAll('.nav-link').forEach((link) => {
-    link.addEventListener('click', () => {
+    if (e.target.closest('#navMenu .nav-link')) {
       navMenu.classList.remove('open');
-    });
+      return;
+    }
+
+    if (!e.target.closest('#navMenu')) {
+      navMenu.classList.remove('open');
+    }
   });
+}
 
   document.addEventListener('click', (e) => {
     if (!navMenu.contains(e.target) && !toggleBtn.contains(e.target)) {
