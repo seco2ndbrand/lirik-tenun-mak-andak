@@ -1825,3 +1825,19 @@ section,
     border-radius: 999px;
   }
 }
+
+@media (max-width: 820px) {
+  #navMenu,
+  .nav-menu {
+    top: 76px;
+    z-index: 2000;
+  }
+}
+
+@media (max-width: 480px) {
+  #navMenu,
+  .nav-menu {
+    top: 68px;
+    z-index: 2000;
+  }
+}
