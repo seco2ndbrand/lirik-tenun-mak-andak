@@ -811,17 +811,37 @@ function closeCartDrawer() {
 /* =========================================================
    GLOBAL SEARCH MODAL & MOBILE MENU
    ========================================================= */
+function getSearchResultsContainer() {
+  let resultsBox = document.getElementById('searchResultsList');
+  if (!resultsBox) {
+    resultsBox =
+      document.getElementById('searchResults') ||
+      document.querySelector('.search-results-list') ||
+      document.querySelector('.search-results');
+  }
+
+  const modalBox = document.querySelector('#searchModal .search-modal-box');
+  if (!resultsBox && modalBox) {
+    resultsBox = document.createElement('div');
+    resultsBox.id = 'searchResultsList';
+    resultsBox.className = 'search-results-list';
+    modalBox.appendChild(resultsBox);
+  }
+
+  return resultsBox;
+}
+
 function renderSearchResults(keyword) {
-  const resultsBox = document.getElementById('searchResultsList');
+  const resultsBox = getSearchResultsContainer();
   if (!resultsBox) return;
 
   const q = String(keyword || '').trim().toLowerCase();
   const matches = q
     ? PRODUCTS.filter(
         (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q) ||
-          p.description.toLowerCase().includes(q)
+          String(p.name || '').toLowerCase().includes(q) ||
+          String(p.category || '').toLowerCase().includes(q) ||
+          String(p.description || '').toLowerCase().includes(q)
       )
     : PRODUCTS.slice(0, 5);
 
@@ -867,12 +887,14 @@ function ensureSearchModalExists() {
     `;
     document.body.insertAdjacentHTML('beforeend', searchHTML);
     modal = document.getElementById('searchModal');
+  } else {
+    getSearchResultsContainer();
   }
 
   if (!modal.dataset.bound) {
     modal.dataset.bound = '1';
-    const closeBtn = document.getElementById('closeSearchBtn');
-    const input = document.getElementById('searchInput');
+    const closeBtn = modal.querySelector('#closeSearchBtn, .search-close-btn');
+    const input = modal.querySelector('#searchInput, .search-input');
 
     if (closeBtn) {
       closeBtn.addEventListener('click', closeSearchModal);
@@ -883,8 +905,14 @@ function ensureSearchModalExists() {
     });
 
     if (input) {
-      input.addEventListener('input', (e) => {
-        renderSearchResults(e.target.value);
+      const handleFilter = () => renderSearchResults(input.value);
+      input.addEventListener('input', handleFilter);
+      input.addEventListener('keyup', handleFilter);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleFilter();
+        }
       });
     }
   }
@@ -894,7 +922,7 @@ function ensureSearchModalExists() {
 
 function openSearchModal() {
   const modal = ensureSearchModalExists();
-  const input = document.getElementById('searchInput');
+  const input = modal.querySelector('#searchInput, .search-input');
   modal.classList.add('open');
   if (input) {
     input.value = '';
