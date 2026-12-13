@@ -1103,4 +1103,41 @@ document.addEventListener('DOMContentLoaded', () => {
   initCatalog();
   initSearchModal();
   initMobileMenu();
+  initSplashScreen();
 });
+
+function initSplashScreen() {
+  if (document.getElementById('ltSplashScreen')) return;
+
+  const splash = document.createElement('div');
+  splash.id = 'ltSplashScreen';
+  splash.className = 'lt-splash';
+  splash.setAttribute('aria-hidden', 'true');
+  splash.innerHTML = `
+    <div class="lt-splash-circle"></div>
+    <div class="lt-splash-content">
+      <img src="assets/images/logoputih.png" alt="Lirik Tenun" class="lt-splash-logo" onerror="this.src='assets/images/logo.png'">
+      <p class="lt-splash-tagline">Merajut warisan<br>menyulam keindahan</p>
+    </div>
+  `;
+
+  document.body.prepend(splash);
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      splash.classList.add('is-expanding');
+    });
+  });
+
+  setTimeout(() => {
+    splash.classList.add('is-branding');
+  }, 650);
+
+  setTimeout(() => {
+    splash.classList.add('is-exit');
+  }, 1950);
+
+  setTimeout(() => {
+    splash.remove();
+  }, 2600);
+}
