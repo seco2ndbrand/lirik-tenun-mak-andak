@@ -1011,34 +1011,6 @@ function initSearchModal() {
   ensureSearchModalExists();
 }
 
-function initMobileMenu() {
-  const navMenu = document.getElementById('navMenu');
-  if (!navMenu) return;
-
-  function setMenuState(open) {
-    navMenu.classList.toggle('open', open);
-    const toggleBtn = document.getElementById('mobileMenuBtn');
-    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  }
-
-  if (!navMenu.querySelector('.mobile-drawer-top')) {
-    const topBar = document.createElement('div');
-    topBar.className = 'mobile-drawer-top';
-    topBar.innerHTML = `
-      <a href="index.html" class="mobile-drawer-logo" aria-label="Beranda">
-        <img src="assets/images/logoputih.png" alt="Lirik Tenun" onerror="this.src='assets/images/logo.png'">
-      </a>
-      <button type="button" class="mobile-drawer-close" aria-label="Tutup Menu">&times;</button>
-    `;
-    navMenu.prepend(topBar);
-
-    topBar.querySelector('.mobile-drawer-close').addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setMenuState(false);
-    });
-  }
-
   if (!navMenu.querySelector('.mobile-drawer-wa')) {
     const waBtn = document.createElement('a');
     waBtn.className = 'mobile-drawer-wa';
