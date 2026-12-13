@@ -332,7 +332,7 @@ function initFooterBranding() {
       logoLink = document.createElement('a');
       logoLink.href = 'index.html';
       logoLink.className = 'footer-logo';
-      logoLink.innerHTML = `<img src="assets/images/logo.png" alt="Lirik Tenun Mak Andak">`;
+      logoLink.innerHTML = `<img src="assets/images/logoputih.png" alt="Lirik Tenun Mak Andak">`;
       inner.prepend(logoLink);
     }
 
@@ -347,14 +347,19 @@ function initFooterBranding() {
     };
 
     if (img) {
-      img.src = 'assets/images/logo.png';
+      img.src = 'assets/images/logoputih.png';
       img.addEventListener('error', () => {
-        img.style.display = 'none';
-        ensureFallback();
+        if (!img.dataset.triedLogoFallback) {
+          img.dataset.triedLogoFallback = '1';
+          img.src = 'assets/images/logo.png';
+        } else {
+          img.style.display = 'none';
+          ensureFallback();
+        }
       });
       if (img.complete && img.naturalWidth === 0) {
-        img.style.display = 'none';
-        ensureFallback();
+        img.dataset.triedLogoFallback = '1';
+        img.src = 'assets/images/logo.png';
       }
     } else {
       ensureFallback();
@@ -378,6 +383,14 @@ function initFooterBranding() {
         <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-link fb" aria-label="Facebook"></a>
       `;
       inner.appendChild(socialsWrap);
+    }
+
+    let copyrightEl = footer.querySelector('.footer-copyright');
+    if (!copyrightEl) {
+      copyrightEl = document.createElement('p');
+      copyrightEl.className = 'footer-copyright';
+      copyrightEl.textContent = '© 2026 Lirik Tenun. All Rights Reserved.';
+      footer.appendChild(copyrightEl);
     }
   });
 
@@ -416,6 +429,64 @@ function initFooterBranding() {
           <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path>
         </svg>
       `;
+    }
+  });
+}
+
+function initMobileMenu() {
+  const navMenu = document.getElementById('navMenu');
+  if (!navMenu) return;
+
+  function setMenuState(open) {
+    navMenu.classList.toggle('open', open);
+    const toggleBtn = document.getElementById('mobileMenuBtn');
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  if (!navMenu.querySelector('.mobile-drawer-top')) {
+    const topBar = document.createElement('div');
+    topBar.className = 'mobile-drawer-top';
+    topBar.innerHTML = `
+      <a href="index.html" class="mobile-drawer-logo" aria-label="Beranda">
+        <img src="assets/images/logoputih.png" alt="Lirik Tenun" onerror="this.src='assets/images/logo.png'">
+      </a>
+      <button type="button" class="mobile-drawer-close" aria-label="Tutup Menu">&times;</button>
+    `;
+    navMenu.prepend(topBar);
+
+    topBar.querySelector('.mobile-drawer-close').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setMenuState(false);
+    });
+  }
+
+  if (!navMenu.querySelector('.mobile-drawer-wa')) {
+    const waBtn = document.createElement('a');
+    waBtn.className = 'mobile-drawer-wa';
+    waBtn.href = getWhatsAppUrl('Assalamualaikum Lirik Tenun Mak Andak, saya ingin bertanya mengenai koleksi tenun.');
+    waBtn.target = '_blank';
+    waBtn.rel = 'noopener noreferrer';
+    waBtn.textContent = 'WhatsApp';
+    navMenu.appendChild(waBtn);
+  }
+
+  document.addEventListener('click', (e) => {
+    const toggleBtn = e.target.closest('#mobileMenuBtn');
+    if (toggleBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      setMenuState(!navMenu.classList.contains('open'));
+      return;
+    }
+
+    if (e.target.closest('#navMenu .nav-link')) {
+      setMenuState(false);
+      return;
+    }
+
+    if (!e.target.closest('#navMenu')) {
+      setMenuState(false);
     }
   });
 }
@@ -944,31 +1015,59 @@ function initMobileMenu() {
   const navMenu = document.getElementById('navMenu');
   if (!navMenu) return;
 
+  function setMenuState(open) {
+    navMenu.classList.toggle('open', open);
+    const toggleBtn = document.getElementById('mobileMenuBtn');
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  if (!navMenu.querySelector('.mobile-drawer-top')) {
+    const topBar = document.createElement('div');
+    topBar.className = 'mobile-drawer-top';
+    topBar.innerHTML = `
+      <a href="index.html" class="mobile-drawer-logo" aria-label="Beranda">
+        <img src="assets/images/logoputih.png" alt="Lirik Tenun" onerror="this.src='assets/images/logo.png'">
+      </a>
+      <button type="button" class="mobile-drawer-close" aria-label="Tutup Menu">&times;</button>
+    `;
+    navMenu.prepend(topBar);
+
+    topBar.querySelector('.mobile-drawer-close').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setMenuState(false);
+    });
+  }
+
+  if (!navMenu.querySelector('.mobile-drawer-wa')) {
+    const waBtn = document.createElement('a');
+    waBtn.className = 'mobile-drawer-wa';
+    waBtn.href = getWhatsAppUrl('Assalamualaikum Lirik Tenun Mak Andak, saya ingin bertanya mengenai koleksi tenun.');
+    waBtn.target = '_blank';
+    waBtn.rel = 'noopener noreferrer';
+    waBtn.textContent = 'WhatsApp';
+    navMenu.appendChild(waBtn);
+  }
+
   document.addEventListener('click', (e) => {
     const toggleBtn = e.target.closest('#mobileMenuBtn');
     if (toggleBtn) {
       e.preventDefault();
       e.stopPropagation();
-      const isOpen = navMenu.classList.toggle('open');
-      toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      setMenuState(!navMenu.classList.contains('open'));
       return;
     }
 
     if (e.target.closest('#navMenu .nav-link')) {
-      navMenu.classList.remove('open');
-      const activeBtn = document.getElementById('mobileMenuBtn');
-      if (activeBtn) activeBtn.setAttribute('aria-expanded', 'false');
+      setMenuState(false);
       return;
     }
 
     if (!e.target.closest('#navMenu')) {
-      navMenu.classList.remove('open');
-      const activeBtn = document.getElementById('mobileMenuBtn');
-      if (activeBtn) activeBtn.setAttribute('aria-expanded', 'false');
+      setMenuState(false);
     }
   });
 }
-
 /* =========================================================
    GLOBAL DELEGATION (SEARCH, PRODUK, BELI, ESC KEY)
    ========================================================= */
