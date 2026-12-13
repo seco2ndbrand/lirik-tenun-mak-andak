@@ -1011,35 +1011,6 @@ function initSearchModal() {
   ensureSearchModalExists();
 }
 
-  if (!navMenu.querySelector('.mobile-drawer-wa')) {
-    const waBtn = document.createElement('a');
-    waBtn.className = 'mobile-drawer-wa';
-    waBtn.href = getWhatsAppUrl('Assalamualaikum Lirik Tenun Mak Andak, saya ingin bertanya mengenai koleksi tenun.');
-    waBtn.target = '_blank';
-    waBtn.rel = 'noopener noreferrer';
-    waBtn.textContent = 'WhatsApp';
-    navMenu.appendChild(waBtn);
-  }
-
-  document.addEventListener('click', (e) => {
-    const toggleBtn = e.target.closest('#mobileMenuBtn');
-    if (toggleBtn) {
-      e.preventDefault();
-      e.stopPropagation();
-      setMenuState(!navMenu.classList.contains('open'));
-      return;
-    }
-
-    if (e.target.closest('#navMenu .nav-link')) {
-      setMenuState(false);
-      return;
-    }
-
-    if (!e.target.closest('#navMenu')) {
-      setMenuState(false);
-    }
-  });
-}
 /* =========================================================
    GLOBAL DELEGATION (SEARCH, PRODUK, BELI, ESC KEY)
    ========================================================= */
